@@ -87,3 +87,9 @@ code {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
 }
+
+.notice {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.5rem;
+}

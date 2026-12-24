@@ -32,13 +32,6 @@ class User extends Model implements AuthenticatableContract, OAuthenticatable
     use HasFactory;
 
     /**
-     * No "remember me", hence no such column.
-     *
-     * @var string
-     */
-    protected $rememberTokenName = '';
-
-    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -77,5 +70,13 @@ class User extends Model implements AuthenticatableContract, OAuthenticatable
     public function isConnectedToSuiteCrm(): bool
     {
         return $this->suitecrm_access_token !== null && $this->suitecrm_refresh_token !== null;
+    }
+
+    /**
+     * No "remember me", hence no such column.
+     */
+    public function getRememberTokenName(): string
+    {
+        return '';
     }
 }
