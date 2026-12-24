@@ -7,8 +7,12 @@
 use App\Http\Integrations\SuiteCrm\Requests\CurrentUserRequest;
 use App\Http\Integrations\SuiteCrm\Requests\ListFieldsRequest;
 use App\Http\Integrations\SuiteCrm\Requests\ListModulesRequest;
+use App\Mcp\Servers\SuiteCrmServer;
+use App\Models\User;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
+use Laravel\Mcp\Server\Testing\TestResponse;
+use Laravel\Mcp\Server\Tool;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
@@ -222,4 +226,15 @@ function sentCount(MockClient $client, string $request): int
         $client->getRecordedResponses(),
         fn ($response): bool => $response->getPendingRequest()->getRequest() instanceof $request,
     ));
+}
+
+/**
+ * Calls a tool as a person: a new one unless told.
+ *
+ * @param  class-string<Tool>  $tool
+ * @param  array<string, mixed>  $arguments
+ */
+function callTool(string $tool, array $arguments = [], ?User $user = null): TestResponse
+{
+    return SuiteCrmServer::actingAs($user ?? User::factory()->create(), 'api')->tool($tool, $arguments);
 }

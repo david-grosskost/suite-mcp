@@ -2,6 +2,18 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Prompts\OpenOpportunitiesPrompt;
+use App\Mcp\Prompts\PrepareMeetingPrompt;
+use App\Mcp\Prompts\ReviewAccountPrompt;
+use App\Mcp\Tools\CompareRecordsTool;
+use App\Mcp\Tools\DescribeModuleTool;
+use App\Mcp\Tools\FindByEmailTool;
+use App\Mcp\Tools\GetRecordActivitiesTool;
+use App\Mcp\Tools\GetRecordTool;
+use App\Mcp\Tools\GetRelatedRecordsTool;
+use App\Mcp\Tools\ListFieldValuesTool;
+use App\Mcp\Tools\ListModulesTool;
+use App\Mcp\Tools\SearchRecordsTool;
 use App\Mcp\Tools\WhoAmITool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
@@ -31,5 +43,20 @@ final class SuiteCrmServer extends Server
 
     protected array $tools = [
         WhoAmITool::class,
+        ListModulesTool::class,
+        DescribeModuleTool::class,
+        ListFieldValuesTool::class,
+        SearchRecordsTool::class,
+        FindByEmailTool::class,
+        GetRecordTool::class,
+        GetRelatedRecordsTool::class,
+        GetRecordActivitiesTool::class,
+        CompareRecordsTool::class,
+    ];
+
+    protected array $prompts = [
+        PrepareMeetingPrompt::class,
+        ReviewAccountPrompt::class,
+        OpenOpportunitiesPrompt::class,
     ];
 }

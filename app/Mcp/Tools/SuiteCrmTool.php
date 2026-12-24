@@ -32,10 +32,10 @@ abstract class SuiteCrmTool extends Tool
         $received = new Arguments($request->all());
 
         try {
-            $answer = $this->answer($user, $this->validated($request));
+            $response = Response::structured($this->answer($user, $this->validated($request)));
             $log->record($user, $this->name(), $received, $startedAt, 'ok');
 
-            return Response::structured($answer);
+            return $response;
         } catch (ToolException $exception) {
             $log->record($user, $this->name(), $received, $startedAt, $exception->reason);
 

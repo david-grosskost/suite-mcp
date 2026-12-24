@@ -32,3 +32,17 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | SuiteCRM en panne, ou secret du client faux : personne n'est déconnecté | ce n'est pas la faute de la personne | tout traiter comme un refus |
 | Clients enregistrés par Claude jamais purgés | en supprimer un encore utilisé couperait quelqu'un ; ils ne donnent aucun accès seuls | une purge par âge |
 | Une seule connexion en cours par navigateur | simple ; deux onglets : le dernier ouvert gagne | une liste de demandes |
+
+## Outils de lecture
+
+| Choisi | Pourquoi | Écarté |
+|---|---|---|
+| Un module doit être visible dans SuiteCRM **et** absent de la liste refusée, liens compris | un administrateur connecté ne doit pas ouvrir les comptes ni les réglages à Claude | se fier aux seuls droits |
+| Le module visé par un lien est contrôlé sur les fiches reçues | SuiteCRM ne dit pas où mène un lien | une liste de liens par module |
+| Les champs au nom de secret n'existent pas pour les outils (ni lecture, ni filtre) | filtrer sur un champ caché permet de le deviner | les masquer à l'affichage seulement |
+| Filtre refusé dès que `email1` ou `email2` apparaît, valeur comprise | SuiteCRM cherche ce mot dans toute la condition, puis oublie les restrictions | refuser le champ seulement |
+| `has_more` par une demande de la fiche suivante | le nombre de pages de SuiteCRM compte des fiches cachées | transmettre ce nombre |
+| Pour un lien, `has_more` vient du nombre de pages | SuiteCRM écarte les fiches cachées après coup : une page peut être incomplète | parcourir toutes les pages |
+| Une heure sans décalage est refusée | on ne pourrait pas savoir laquelle c'est | supposer Paris ou UTC |
+| Argument inconnu refusé | une faute de frappe ignorée donnerait une réponse fausse | l'ignorer |
+| Modules et champs en cache 5 minutes, par personne | ils dépendent des droits ; un changement de rôle se voit vite | un cache commun |

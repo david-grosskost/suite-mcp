@@ -19,7 +19,19 @@ return [
         'unknown_module' => 'Module inconnu ou non accessible : :module. Voir suitecrm-list-modules.',
         'link_refused' => 'Lien refusé : :link mène à des données non accessibles par ce connecteur.',
         'unknown_link' => 'Lien inconnu : :link. Voir les liens dans suitecrm-describe-module.',
+        'field_not_searchable' => 'Le champ :field ne peut servir ni à filtrer ni à trier : voir « searchable » dans suitecrm-describe-module.',
+        'email_filter' => 'Pas de filtre sur une adresse e-mail ici : utiliser suitecrm-find-by-email.',
+        'no_email' => 'Le module :module n’a pas d’adresse e-mail.',
+        'invalid_operator' => 'Opérateur inconnu.',
+        'invalid_value' => 'Valeur non valable pour :field (type :type). Date : 2026-01-31. Date et heure : 2026-01-31T14:00:00+01:00, décalage obligatoire.',
+        'empty_pattern' => 'Le texte à chercher est vide.',
+        'duplicate_condition' => 'Deux conditions du même type sur :field : une seule est possible. Faire deux recherches.',
+        'not_a_list' => 'Le champ :field n’est pas une liste de valeurs.',
         'unknown_field' => 'Champ inconnu : :field. Voir suitecrm-describe-module.',
+    ],
+
+    'notes' => [
+        'field_values' => 'Valeurs vues dans les fiches récentes que cette personne peut lire : la liste peut être incomplète.',
     ],
 
 ];

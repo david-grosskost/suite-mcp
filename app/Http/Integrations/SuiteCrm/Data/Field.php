@@ -11,6 +11,8 @@ final readonly class Field
 {
     private const array LIST_TYPES = ['enum', 'multienum', 'dynamicenum', 'radioenum'];
 
+    private const array NUMBER_TYPES = ['int', 'uint', 'long', 'float', 'double', 'decimal', 'currency'];
+
     private const array DATETIME_TYPES = ['datetime', 'datetimecombo'];
 
     public function __construct(
@@ -20,7 +22,6 @@ final readonly class Field
         public bool $custom,
         public bool $stored,
         public ?int $length,
-        public string $comment,
         public string $relationship,
     ) {}
 
@@ -43,7 +44,6 @@ final readonly class Field
                 custom: $source === 'custom_fields',
                 stored: $source !== 'non-db',
                 length: $length > 0 ? $length : null,
-                comment: Json::string($field, 'comment'),
                 relationship: Json::string($field, 'relationship'),
             );
         }
@@ -79,5 +79,10 @@ final readonly class Field
     public function isBoolean(): bool
     {
         return $this->type === 'bool';
+    }
+
+    public function isNumber(): bool
+    {
+        return in_array($this->type, self::NUMBER_TYPES, true);
     }
 }

@@ -57,8 +57,8 @@ return [
         // OAuth clients and tokens, accounts of other services.
         'OAuth2Clients', 'OAuth2Tokens', 'OAuth2AuthCodes', 'OAuthKeys', 'OAuthTokens',
         'ExternalOAuthConnection', 'ExternalOAuthProvider', 'EAPM', 'Connectors', 'CalendarAccount',
-        // E-mail accounts.
-        'InboundEmail', 'OutboundEmailAccounts', 'OutboundEmail', 'EmailMan',
+        // E-mail accounts, and addresses outside of the records that hold them.
+        'EmailAddresses', 'InboundEmail', 'OutboundEmailAccounts', 'OutboundEmail', 'EmailMan',
         // Scheduler, background processes and workflows.
         'Schedulers', 'SchedulersJobs', 'Processes', 'AsyncTaskItems', 'ManualMigrationTasks',
         'AOW_WorkFlow', 'AOW_Actions', 'AOW_Conditions', 'AOW_Processed',
@@ -70,6 +70,17 @@ return [
     ],
 
     /*
+     * Fields returned in a list when none is asked for: those of these names
+     * the module has.
+     */
+    'summary_fields' => [
+        'name', 'title', 'account_name', 'status', 'sales_stage', 'amount', 'date_closed', 'priority',
+        'date_start', 'date_due', 'parent_type', 'parent_id', 'parent_name', 'industry', 'phone_office',
+        'phone_work', 'phone_mobile', 'email1', 'billing_address_city', 'primary_address_city',
+        'assigned_user_name', 'date_modified',
+    ],
+
+    /*
      * SuiteCRM names a record's type after its object (Account), not after its
      * module (Accounts). Those that are not the module's name less its final s.
      */
@@ -78,7 +89,6 @@ return [
         'CampaignTracker' => 'CampaignTrackers',
         'Reminder_Invitee' => 'Reminders_Invitees',
         'Currency' => 'Currencies',
-        'EmailAddress' => 'EmailAddresses',
         'EmailTemplate' => 'EmailTemplates',
     ],
 
