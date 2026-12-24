@@ -36,14 +36,14 @@ abstract class TestCase extends BaseTestCase
         $folder = config('suitecrm.data_path');
         assert(is_string($folder));
 
+        // Several test processes start together: one at a time from here.
+        $lock = fopen(__FILE__, 'r');
+        assert($lock !== false);
+        flock($lock, LOCK_EX);
+
         if (! is_dir($folder)) {
             mkdir($folder, 0700, recursive: true);
         }
-
-        // Several test processes may start together.
-        $lock = fopen("{$folder}/keys.lock", 'c');
-        assert($lock !== false);
-        flock($lock, LOCK_EX);
 
         if (! file_exists(Passport::keyPath('oauth-private.key'))) {
             $this->artisan('passport:keys', ['--length' => 2048]);
