@@ -1,0 +1,25 @@
+# Production overlay: the code is built into the image, on the server (make
+# app@install, make app@update). The settings of .env go to the containers'
+# environment: make app@start applies a change of .env.
+
+x-laravel-production: &laravel-production
+  image: ${APP_SLUG}:production
+  build:
+    context: .
+    dockerfile: .docker/Dockerfile
+    target: production
+    args:
+      # The day's date, from make app@update: the Debian security updates.
+      SECURITY_REFRESH: ${SECURITY_REFRESH:-}
+  env_file: .env
+  volumes:
+    - data:/var/lib/suite-mcp
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  app:
+    <<: *laravel-production
+
+  scheduler:
+    <<: *laravel-production

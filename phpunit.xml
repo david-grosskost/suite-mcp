@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="LOG_CHANNEL" value="null"/>
+        <!-- SuiteCRM is always simulated: never the instance of the .env. -->
+        <env name="APP_URL" value="https://suite-mcp.test"/>
+        <env name="DATA_PATH" value="/tmp/suite-mcp-tests"/>
+        <env name="SUITECRM_URL" value="https://crm.test"/>
+        <env name="SUITECRM_INTERNAL_URL" value=""/>
+        <env name="SUITECRM_CLIENT_ID" value="test-client"/>
+        <env name="SUITECRM_CLIENT_SECRET" value="test-client-secret"/>
+        <env name="SUITECRM_WRITES_ENABLED" value="false"/>
+        <env name="MCP_REDIRECT_ORIGINS" value="https://claude.ai,https://claude.com,http://localhost,http://127.0.0.1"/>
+        <env name="MCP_RATE_LIMIT" value="120"/>
+        <env name="MCP_REGISTER_RATE_LIMIT" value="10"/>
+    </php>
+</phpunit>
