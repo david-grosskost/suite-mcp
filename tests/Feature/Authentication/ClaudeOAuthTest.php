@@ -3,6 +3,8 @@
 use App\Http\Integrations\SuiteCrm\Requests\CurrentUserRequest;
 use App\Http\Integrations\SuiteCrm\Requests\TokenRequest;
 use App\Models\User;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Passport;
@@ -150,6 +152,23 @@ it('answers 401 when the person is refused during the call', function (): void {
     fakeSuiteCrm([CurrentUserRequest::class => apiError('Not found')]);
 
     callMcp($tokens['access_token'])->assertUnauthorized();
+});
+
+it('asks to sign in again when the key of the application was changed', function (): void {
+    $user = User::factory()->create(['suitecrm_user_id' => 'crm-user-1']);
+    $tokens = connectClaude($user);
+    DB::table('users')->update([
+        'suitecrm_access_token' => (new Encrypter(random_bytes(32), 'aes-256-cbc'))->encryptString('old'),
+        'suitecrm_refresh_token' => (new Encrypter(random_bytes(32), 'aes-256-cbc'))->encryptString('old'),
+    ]);
+    $crm = fakeSuiteCrm();
+
+    callMcp($tokens['access_token'])->assertUnauthorized()->assertHeader('WWW-Authenticate');
+    $crm->assertNothingSent();
+
+    // The new sign-in puts readable tokens over the others.
+    User::query()->updateOrCreate(['suitecrm_user_id' => 'crm-user-1'], ['suitecrm_access_token' => 'new', 'suitecrm_refresh_token' => 'new']);
+    expect($user->fresh()->isConnectedToSuiteCrm())->toBeTrue();
 });
 
 it('keeps the person signed in when SuiteCRM is down', function (): void {

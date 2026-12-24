@@ -30,6 +30,7 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | Un verrou par personne pendant le rafraîchissement, puis relecture de la base | le jeton de rafraîchissement ne sert qu'une fois : deux appels ensemble déconnecteraient la personne | aucun verrou |
 | Refus de SuiteCRM : jetons effacés, accès de Claude révoqué | une personne désactivée dans SuiteCRM perd l'accès tout de suite | attendre la fin des jetons |
 | SuiteCRM en panne, ou secret du client faux : personne n'est déconnecté | ce n'est pas la faute de la personne | tout traiter comme un refus |
+| Un jeton illisible (`APP_KEY` changée) compte comme absent | la personne se reconnecte, au lieu d'une erreur 500 sans fin | le chiffrement de Laravel tel quel |
 | Clients enregistrés par Claude jamais purgés | en supprimer un encore utilisé couperait quelqu'un ; ils ne donnent aucun accès seuls | une purge par âge |
 | Une seule connexion en cours par navigateur | simple ; deux onglets : le dernier ouvert gagne | une liste de demandes |
 
@@ -53,7 +54,7 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 |---|---|---|
 | Aperçu, puis même appel avec un jeton lié à la personne, à l'outil, au contenu exact et à l'état de la fiche | ce qui est écrit est ce qui a été montré | un simple « confirmé : oui » |
 | Le jeton est brûlé même s'il ne correspond pas | pas de second essai avec un autre contenu | le garder valable |
-| Seules des empreintes sont gardées en cache | aucune donnée du CRM dans notre base | garder l'aperçu |
+| Seules des empreintes sont gardées en cache | aucune fiche du CRM dans notre base | garder l'aperçu |
 | Toute la fiche est comparée, pas seulement sa date de modification | SuiteCRM ne donne cette date qu'à la minute | la date seule |
 | Fiche relue après l'écriture | SuiteCRM répond oui même quand il a changé ou ignoré une valeur (il retire les scripts, par exemple) | se fier à sa réponse |
 | Fiche créée attribuée à la personne par défaut | limitée à ses propres fiches, elle ne pourrait pas la relire | la laisser sans responsable |
@@ -61,3 +62,12 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | Valeur de liste jamais vue : avertissement, pas refus | l'API ne donne pas les valeurs possibles | refuser |
 | Un lien dont on ne sait pas où il mène est refusé | SuiteCRM écrirait un lien faux sans rien dire | essayer |
 | Ni suppression, ni déliage, ni fichier joint | une erreur de l'IA doit rester réparable | les proposer avec confirmation |
+
+## Outillage
+
+| Choisi | Pourquoi | Écarté |
+|---|---|---|
+| L'inspecteur MCP dans un conteneur hors du réseau `proxy`, port ouvert sur `127.0.0.1` seulement | il peut lancer des programmes : personne d'autre ne doit l'atteindre | l'installer sur le poste ; le mettre derrière Traefik |
+| L'autorité de mkcert donnée à l'inspecteur | la vérification TLS reste active | la désactiver en local |
+| Tests lancés à quatre en même temps | deux à trois fois plus court | un par un |
+| Aucune sauvegarde | tout se recrée en se reconnectant | sauvegarder des jetons |

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedToken;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
@@ -58,8 +59,8 @@ class User extends Model implements AuthenticatableContract, OAuthenticatable
     protected function casts(): array
     {
         return [
-            'suitecrm_access_token' => 'encrypted',
-            'suitecrm_refresh_token' => 'encrypted',
+            'suitecrm_access_token' => EncryptedToken::class,
+            'suitecrm_refresh_token' => EncryptedToken::class,
             'suitecrm_token_expires_at' => 'datetime',
         ];
     }
