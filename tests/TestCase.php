@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
 use Laravel\Passport\Passport;
 use Saloon\Config;
+use Saloon\Http\Faking\MockClient;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -18,6 +19,13 @@ abstract class TestCase extends BaseTestCase
         Config::preventStrayRequests();
 
         $this->createPassportKeys();
+    }
+
+    protected function tearDown(): void
+    {
+        MockClient::destroyGlobal();
+
+        parent::tearDown();
     }
 
     /**
