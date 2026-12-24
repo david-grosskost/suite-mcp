@@ -6,14 +6,20 @@ use App\Mcp\Prompts\OpenOpportunitiesPrompt;
 use App\Mcp\Prompts\PrepareMeetingPrompt;
 use App\Mcp\Prompts\ReviewAccountPrompt;
 use App\Mcp\Tools\CompareRecordsTool;
+use App\Mcp\Tools\CreateNoteTool;
+use App\Mcp\Tools\CreateRecordTool;
+use App\Mcp\Tools\CreateTaskTool;
 use App\Mcp\Tools\DescribeModuleTool;
 use App\Mcp\Tools\FindByEmailTool;
 use App\Mcp\Tools\GetRecordActivitiesTool;
 use App\Mcp\Tools\GetRecordTool;
 use App\Mcp\Tools\GetRelatedRecordsTool;
+use App\Mcp\Tools\LinkRecordsTool;
 use App\Mcp\Tools\ListFieldValuesTool;
 use App\Mcp\Tools\ListModulesTool;
+use App\Mcp\Tools\LogCallTool;
 use App\Mcp\Tools\SearchRecordsTool;
+use App\Mcp\Tools\UpdateRecordTool;
 use App\Mcp\Tools\WhoAmITool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
@@ -52,6 +58,13 @@ final class SuiteCrmServer extends Server
         GetRelatedRecordsTool::class,
         GetRecordActivitiesTool::class,
         CompareRecordsTool::class,
+        // Absent unless SUITECRM_WRITES_ENABLED=true.
+        CreateRecordTool::class,
+        UpdateRecordTool::class,
+        LinkRecordsTool::class,
+        LogCallTool::class,
+        CreateTaskTool::class,
+        CreateNoteTool::class,
     ];
 
     protected array $prompts = [

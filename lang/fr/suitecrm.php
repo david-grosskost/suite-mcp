@@ -27,10 +27,31 @@ return [
         'empty_pattern' => 'Le texte à chercher est vide.',
         'duplicate_condition' => 'Deux conditions du même type sur :field : une seule est possible. Faire deux recherches.',
         'not_a_list' => 'Le champ :field n’est pas une liste de valeurs.',
+
+        'writes_disabled' => 'L’écriture est désactivée sur ce connecteur.',
+        'confirmation_expired' => 'Jeton de confirmation inconnu, déjà utilisé ou expiré. Refaire un aperçu.',
+        'confirmation_mismatch' => 'Le contenu n’est pas celui de l’aperçu : rien n’a été écrit. Refaire un aperçu.',
+        'record_changed' => 'La fiche a changé depuis l’aperçu : rien n’a été écrit. Refaire un aperçu.',
+        'nothing_to_change' => 'La fiche contient déjà ces valeurs : rien à modifier.',
+        'field_protected' => 'Le champ :field est tenu par SuiteCRM : il ne peut pas être écrit.',
+        'field_not_writable' => 'Le champ :field ne peut pas être écrit par ce connecteur. Pour une fiche liée, utiliser le champ qui finit par « _id ».',
+        'field_required' => 'Le champ :field est obligatoire : il ne peut pas être vidé.',
+        'fields_missing' => 'Champs obligatoires manquants : :fields.',
+        'value_too_long' => 'Texte trop long pour :field : :max caractères au plus.',
+        'parent_type_missing' => 'parent_id demande aussi parent_type, le module de la fiche.',
+        'reference_not_found' => 'Fiche liée introuvable dans :module.',
+        'link_mismatch' => 'Le lien :link ne mène pas au module :module.',
+
         'unknown_field' => 'Champ inconnu : :field. Voir suitecrm-describe-module.',
     ],
 
+    'warnings' => [
+        'assigned_to_other' => 'La fiche sera attribuée à une autre personne : selon ses droits, l’auteur pourrait ne plus la voir.',
+        'value_never_seen' => 'Valeur jamais vue dans le champ :field : vérifier qu’elle existe dans SuiteCRM.',
+    ],
+
     'notes' => [
+        'preview' => 'Rien n’est encore écrit. Montrer cet aperçu à la personne. Si elle accepte, refaire le même appel avec confirmation_token (valable :minutes minutes, une seule fois).',
         'field_values' => 'Valeurs vues dans les fiches récentes que cette personne peut lire : la liste peut être incomplète.',
     ],
 

@@ -46,3 +46,18 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | Une heure sans décalage est refusée | on ne pourrait pas savoir laquelle c'est | supposer Paris ou UTC |
 | Argument inconnu refusé | une faute de frappe ignorée donnerait une réponse fausse | l'ignorer |
 | Modules et champs en cache 5 minutes, par personne | ils dépendent des droits ; un changement de rôle se voit vite | un cache commun |
+
+## Outils d'écriture
+
+| Choisi | Pourquoi | Écarté |
+|---|---|---|
+| Aperçu, puis même appel avec un jeton lié à la personne, à l'outil, au contenu exact et à l'état de la fiche | ce qui est écrit est ce qui a été montré | un simple « confirmé : oui » |
+| Le jeton est brûlé même s'il ne correspond pas | pas de second essai avec un autre contenu | le garder valable |
+| Seules des empreintes sont gardées en cache | aucune donnée du CRM dans notre base | garder l'aperçu |
+| Toute la fiche est comparée, pas seulement sa date de modification | SuiteCRM ne donne cette date qu'à la minute | la date seule |
+| Fiche relue après l'écriture | SuiteCRM répond oui même quand il a changé ou ignoré une valeur (il retire les scripts, par exemple) | se fier à sa réponse |
+| Fiche créée attribuée à la personne par défaut | limitée à ses propres fiches, elle ne pourrait pas la relire | la laisser sans responsable |
+| Champs obligatoires contrôlés ici | l'API de SuiteCRM accepte une fiche incomplète | laisser faire |
+| Valeur de liste jamais vue : avertissement, pas refus | l'API ne donne pas les valeurs possibles | refuser |
+| Un lien dont on ne sait pas où il mène est refusé | SuiteCRM écrirait un lien faux sans rien dire | essayer |
+| Ni suppression, ni déliage, ni fichier joint | une erreur de l'IA doit rester réparable | les proposer avec confirmation |

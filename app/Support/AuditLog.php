@@ -11,14 +11,20 @@ use Illuminate\Support\Facades\Log;
  */
 final class AuditLog
 {
-    public function record(User $user, string $tool, Arguments $arguments, float $startedAt, string $result): void
+    /**
+     * @param  array<string, mixed>  $answer
+     */
+    public function record(User $user, string $tool, Arguments $arguments, float $startedAt, string $result, array $answer = []): void
     {
+        $module = $arguments->text('module') ?? (is_string($answer['module'] ?? null) ? $answer['module'] : null);
+        $id = $arguments->text('id') ?? (is_string($answer['id'] ?? null) ? $answer['id'] : null);
+
         Log::info('MCP tool', [
             'user' => $user->id,
             'tool' => $tool,
             // Not when it is unknown: the model may have put anything there.
-            'module' => $result === 'unknown_module' ? null : self::matching('/^\w{1,64}$/D', $arguments->text('module')),
-            'record' => self::matching('/^[a-f0-9][a-f0-9-]{0,35}$/iD', $arguments->text('id')),
+            'module' => $result === 'unknown_module' ? null : self::matching('/^\w{1,64}$/D', $module),
+            'record' => self::matching('/^[a-f0-9][a-f0-9-]{0,35}$/iD', $id),
             'ms' => (int) round((microtime(true) - $startedAt) * 1000),
             'result' => $result,
         ]);

@@ -59,6 +59,18 @@ final readonly class Settings
     }
 
     /**
+     * Page of a record. SuiteCRM sends this address on to its own.
+     */
+    public function recordUrl(string $module, string $id): string
+    {
+        return $this->url.'/index.php?'.http_build_query([
+            'module' => $module,
+            'action' => 'DetailView',
+            'record' => $id,
+        ]);
+    }
+
+    /**
      * What is missing or dangerous in the settings: keys of
      * lang/fr/diagnostics.php.
      *

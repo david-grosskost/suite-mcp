@@ -48,22 +48,10 @@ final readonly class RecordPresenter
         return [
             'module' => $module->name,
             'id' => $record->id,
-            'url' => $this->url($module, $record->id),
+            'url' => $this->settings->recordUrl($module->name, $record->id),
             // An empty list would not be the object announced.
             'fields' => $values === [] ? new stdClass : $values,
             ...($truncated === [] ? [] : ['truncated_fields' => $truncated]),
         ];
-    }
-
-    /**
-     * SuiteCRM sends this address on to its own page of the record.
-     */
-    public function url(Module $module, string $id): string
-    {
-        return $this->settings->url.'/index.php?'.http_build_query([
-            'module' => $module->name,
-            'action' => 'DetailView',
-            'record' => $id,
-        ]);
     }
 }

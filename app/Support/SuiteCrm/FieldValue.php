@@ -58,6 +58,10 @@ final class FieldValue
             return count($items) === count($value) ? implode(',', array_map(fn (string $item): string => "^{$item}^", $items)) : throw $invalid();
         }
 
+        if ($value === null) {
+            return '';
+        }
+
         if (is_bool($value)) {
             return $value ? '1' : '0';
         }
@@ -80,6 +84,31 @@ final class FieldValue
             $field->isNumber() => is_numeric($text) ? $text : throw $invalid(),
             default => $text,
         };
+    }
+
+    /**
+     * Whether SuiteCRM holds this value. It drops the seconds, the spaces at
+     * the ends of texts, and may change the ends of lines.
+     */
+    public static function same(Field $field, string $written, mixed $stored): bool
+    {
+        $comparable = function (string|int|float|bool|array|null $value) use ($field): mixed {
+            if (is_array($value)) {
+                sort($value);
+            }
+
+            return match (true) {
+                $field->isBoolean() => $value === true,
+                $field->isDateTime() && is_string($value) => substr($value, 0, 16),
+                is_string($value) => str_replace("\r\n", "\n", trim($value)),
+                is_int($value) => (float) $value,
+                default => $value,
+            };
+        };
+
+        $written = $comparable(self::read($field, htmlspecialchars($written, ENT_QUOTES | ENT_HTML5)));
+
+        return $written === $comparable(self::read($field, $stored));
     }
 
     /**

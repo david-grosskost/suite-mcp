@@ -23,6 +23,7 @@ final readonly class Field
         public bool $stored,
         public ?int $length,
         public string $relationship,
+        public bool $hasDefault = false,
     ) {}
 
     /**
@@ -45,6 +46,7 @@ final readonly class Field
                 stored: $source !== 'non-db',
                 length: $length > 0 ? $length : null,
                 relationship: Json::string($field, 'relationship'),
+                hasDefault: Json::string($field, 'default') !== '',
             );
         }
 

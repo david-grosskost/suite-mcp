@@ -40,8 +40,15 @@ abstract class TestCase extends BaseTestCase
             mkdir($folder, 0700, recursive: true);
         }
 
+        // Several test processes may start together.
+        $lock = fopen("{$folder}/keys.lock", 'c');
+        assert($lock !== false);
+        flock($lock, LOCK_EX);
+
         if (! file_exists(Passport::keyPath('oauth-private.key'))) {
             $this->artisan('passport:keys', ['--length' => 2048]);
         }
+
+        fclose($lock);
     }
 }
