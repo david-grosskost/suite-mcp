@@ -37,7 +37,7 @@ final class UpdateRecordTool extends WriteTool
 
     protected function plan(User $user, Arguments $arguments): WritePlan
     {
-        return $this->update->handle($user, $arguments->string('module'), $arguments->string('id'), $arguments->map('fields'));
+        return $this->update->handle($user, $arguments->string('module'), $arguments->string('id'), $arguments->map('fields'), $arguments->map('append'));
     }
 
     protected function rules(): array
@@ -45,7 +45,8 @@ final class UpdateRecordTool extends WriteTool
         return [
             'module' => ['required', 'string', self::MODULE_RULE],
             'id' => ['required', 'string', self::ID_RULE],
-            'fields' => ['required', 'array', 'max:50'],
+            'fields' => ['required_without:append', 'array', 'max:50'],
+            'append' => ['array', 'max:10'],
             ...$this->confirmationRules(),
         ];
     }
@@ -58,7 +59,8 @@ final class UpdateRecordTool extends WriteTool
         return [
             'module' => $this->moduleArgument($schema),
             'id' => $this->idArgument($schema),
-            'fields' => $schema->object()->description('Values by field name, as given by suitecrm-describe-module. Date 2026-01-31; time 2026-01-31T14:00:00+01:00 (offset required); true or false; a list of texts for a multienum. A linked record by its _id field (account_id, contact_id, or parent_type with parent_id). An empty text clears a field.')->required(),
+            'fields' => $schema->object()->description('Values by field name, as given by suitecrm-describe-module. Date 2026-01-31; time 2026-01-31T14:00:00+01:00 (offset required); true or false; a list of texts for a multienum. A linked record by its _id field (account_id, contact_id, or parent_type with parent_id). An empty text clears a field.'),
+            'append' => $schema->object()->description('Texts to add at the end of long text fields (description), by field name: what they hold is kept. Always prefer it to "fields" to add to a text, which may have been cut when read.'),
             'confirmation_token' => $this->confirmationArgument($schema),
         ];
     }

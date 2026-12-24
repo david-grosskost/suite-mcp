@@ -73,7 +73,7 @@ function accountInSuiteCrm(array &$attributes, array $responses = []): MockClien
  *
  * @param  array<string, mixed>  $attributes
  */
-function meetingInSuiteCrm(array &$attributes, ?MockResponse $linked = null): MockClient
+function meetingInSuiteCrm(array &$attributes, ?MockResponse $linked = null, ?MockResponse $participants = null): MockClient
 {
     return fakeSuiteCrm([
         GetRecordRequest::class => function (PendingRequest $request) use (&$attributes): MockResponse {
@@ -85,6 +85,7 @@ function meetingInSuiteCrm(array &$attributes, ?MockResponse $linked = null): Mo
             return recordResponse('Meeting', 'm-1', $attributes);
         },
         LinkRecordsRequest::class => $linked ?? MockResponse::make(['meta' => ['message' => 'ok']]),
+        GetRelatedRecordsRequest::class => $participants ?? listResponse([]),
         ListRecordsRequest::class => listResponse([]),
     ]);
 }
@@ -167,6 +168,44 @@ it('shows before and after, and sends the real changes only', function (): void 
     $crm->assertSent(fn ($request): bool => $request instanceof UpdateRecordRequest && $request->values === ['phone_office' => '02']);
     callTool(UpdateRecordTool::class, $arguments, $user)->assertHasErrors(['rien à modifier']);
 });
+
+it('adds to the end of a long text without losing what it holds', function (): void {
+    $account = ['name' => 'Atelier', 'description' => str_repeat('a', 9000).' l&#039;ancien'];
+    $crm = accountInSuiteCrm($account);
+    $user = User::factory()->create();
+    $arguments = ['module' => 'Accounts', 'id' => 'a-1', 'append' => ['description' => "L'ajout"]];
+
+    callTool(UpdateRecordTool::class, $arguments, $user)->assertStructuredContentPath('warnings', []);
+    callTool(UpdateRecordTool::class, [...$arguments, 'confirmation_token' => previewToken(UpdateRecordTool::class, $arguments, $user)], $user)->assertOk();
+
+    $crm->assertSent(fn ($request): bool => $request instanceof UpdateRecordRequest
+        && $request->values === ['description' => str_repeat('a', 9000)." l'ancien\nL'ajout"]);
+});
+
+it('warns before a long text is replaced', function (string $before, string $after, int $warnings): void {
+    $account = ['name' => 'Atelier', 'description' => $before];
+    accountInSuiteCrm($account);
+
+    callTool(UpdateRecordTool::class, ['module' => 'Accounts', 'id' => 'a-1', 'fields' => ['description' => $after]])
+        ->assertOk()->assertStructuredContentCount($warnings, 'warnings');
+})->with([
+    'long, replaced' => [str_repeat('a', 1001), 'court', 1],
+    'long, only the beginning kept' => [str_repeat('a', 1001).'fin', str_repeat('a', 1000).'…', 1],
+    'long, kept whole' => [str_repeat('a', 1001), str_repeat('a', 1001).' suite', 0],
+    'short' => ['ancien', 'nouveau', 0],
+]);
+
+it('refuses to add to the end of a field that is not a long text', function (array $arguments): void {
+    $account = ['name' => 'Atelier'];
+    accountInSuiteCrm($account);
+
+    callTool(UpdateRecordTool::class, ['module' => 'Accounts', 'id' => 'a-1', ...$arguments])->assertHasErrors(['Impossible d’ajouter']);
+})->with([
+    'short field' => [['append' => ['name' => 'x']]],
+    'given twice' => [['append' => ['description' => 'x'], 'fields' => ['description' => 'y']]],
+    'empty' => [['append' => ['description' => ' ']]],
+    'not a text' => [['append' => ['description' => ['x']]]],
+]);
 
 it('refuses to write over a record changed since the preview', function (): void {
     $account = ['name' => 'Atelier', 'phone_office' => '01', 'date_modified' => '2026-07-01T10:30:00+01:00'];
@@ -281,6 +320,7 @@ it('logs a call and ties it to the person called', function (): void {
             return recordResponse('Call', 'c-1', $call);
         },
         LinkRecordsRequest::class => MockResponse::make(['meta' => ['message' => 'ok']]),
+        GetRelatedRecordsRequest::class => listResponse([]),
         ListRecordsRequest::class => listResponse([]),
     ]);
     $user = User::factory()->create();
@@ -337,6 +377,18 @@ it('says the calendar will not show the meeting when SuiteCRM refuses the partic
         ->assertStructuredContentPath('status', 'written')
         ->assertStructuredContentPath('in_calendar', false)
         ->assertSee('n’apparaîtra pas dans le calendrier');
+});
+
+it('leaves the participants alone when SuiteCRM has already added the person', function (): void {
+    $meeting = [];
+    $crm = meetingInSuiteCrm($meeting, participants: listResponse([recordData('User', 'crm-user-1', ['user_name' => 'PRIVATE'])]));
+    $user = User::factory()->create(['suitecrm_user_id' => 'crm-user-1']);
+    $arguments = ['subject' => 'Rendez-vous', 'starts_at' => '2027-02-14T16:00:00+01:00'];
+
+    callTool(CreateMeetingTool::class, [...$arguments, 'confirmation_token' => previewToken(CreateMeetingTool::class, $arguments, $user)], $user)
+        ->assertOk()->assertStructuredContentPath('in_calendar', true)->assertDontSee('PRIVATE');
+
+    expect(sentCount($crm, LinkRecordsRequest::class))->toBe(0);
 });
 
 it('never makes someone else take part', function (): void {

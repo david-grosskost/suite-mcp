@@ -23,13 +23,13 @@ function askServer(string $method): array
     return test()->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method])->assertOk()->json('result');
 }
 
-it('gives the ten reading tools at once, all marked as such', function (): void {
+it('gives the eleven reading tools at once, all marked as such', function (): void {
     fakeSuiteCrm();
     $answer = askServer('tools/list');
 
     expect(array_column($answer['tools'], 'name'))->toBe([
         'suitecrm-whoami', 'suitecrm-list-modules', 'suitecrm-describe-module', 'suitecrm-list-field-values',
-        'suitecrm-search-records', 'suitecrm-find-by-email', 'suitecrm-get-record', 'suitecrm-get-related-records',
+        'suitecrm-search-records', 'suitecrm-find-by-name-or-phone', 'suitecrm-find-by-email', 'suitecrm-get-record', 'suitecrm-get-related-records',
         'suitecrm-get-record-activities', 'suitecrm-compare-records',
     ])->and($answer)->not->toHaveKey('nextCursor')
         ->and(array_unique(array_column(array_column($answer['tools'], 'annotations'), 'readOnlyHint')))->toBe([true]);

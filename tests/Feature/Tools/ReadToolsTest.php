@@ -8,6 +8,7 @@ use App\Http\Integrations\SuiteCrm\Requests\ListRecordsRequest;
 use App\Mcp\Tools\CompareRecordsTool;
 use App\Mcp\Tools\DescribeModuleTool;
 use App\Mcp\Tools\FindByEmailTool;
+use App\Mcp\Tools\FindByNameOrPhoneTool;
 use App\Mcp\Tools\GetRecordActivitiesTool;
 use App\Mcp\Tools\GetRecordTool;
 use App\Mcp\Tools\GetRelatedRecordsTool;
@@ -138,6 +139,64 @@ it('finds by e-mail address, without what the person may not read', function ():
         ->assertDontSee('hidden');
 
     expect(sentCount($crm, GetRecordRequest::class))->toBe(2);
+});
+
+it('finds a person by their names in any order, in every module at once', function (): void {
+    $crm = fakeSuiteCrm([ListRecordsRequest::class => function (PendingRequest $request): MockResponse {
+        $sent = $request->getRequest();
+        $match = $sent->module === 'Contacts' && ($sent->filter['last_name']['like'] ?? '') === "%D'Arc%";
+
+        return listResponse($match ? [recordData('Contact', 'c-1', ['name' => 'Léa D&#039;Arc'])] : []);
+    }]);
+
+    callTool(FindByNameOrPhoneTool::class, ['query' => "  D'Arc   Léa "])->assertOk()
+        ->assertStructuredContentCount(1, 'records')
+        ->assertStructuredContentPath('records.0.fields.name', "Léa D'Arc")
+        ->assertStructuredContentPath('searched_modules', ['Accounts', 'Contacts', 'Leads'])
+        ->assertStructuredContentPath('incomplete_modules', []);
+
+    $crm->assertSent(fn ($request): bool => $request instanceof ListRecordsRequest && $request->module === 'Contacts'
+        && $request->filter === ['first_name' => ['like' => '%Léa%'], 'last_name' => ['like' => "%D'Arc%"]]);
+    $crm->assertSent(fn ($request): bool => $request instanceof ListRecordsRequest && $request->module === 'Accounts'
+        && $request->filter === ['name' => ['like' => "%D'Arc Léa%"]]);
+});
+
+it('finds a phone number however it was typed', function (string $query): void {
+    $crm = fakeSuiteCrm([ListRecordsRequest::class => fn (PendingRequest $request): MockResponse => $request->getRequest()->module === 'Accounts'
+        ? listResponse([
+            recordData('Account', 'good', ['name' => 'Atelier', 'phone_office' => '+33 (0)1 23.45 67-89']),
+            // Has these digits in this order, among others.
+            recordData('Account', 'wrong', ['name' => 'Autre', 'phone_office' => '1 02 03 04 05 06 07 08 09']),
+        ])
+        : listResponse([])]);
+
+    callTool(FindByNameOrPhoneTool::class, ['query' => $query])->assertOk()
+        ->assertStructuredContentCount(1, 'records')
+        ->assertStructuredContentPath('records.0.id', 'good');
+
+    $crm->assertSent(fn ($request): bool => $request instanceof ListRecordsRequest
+        && $request->filter === ['phone_office' => ['like' => '%1%2%3%4%5%6%7%8%9%']]);
+})->with(['01 23 45 67 89', '+33123456789', '0033 1 23 45 67 89', '(01) 23-45.67/89']);
+
+it('says when a name is too common, and refuses what is too short', function (): void {
+    fakeSuiteCrm([ListRecordsRequest::class => fn (PendingRequest $request): MockResponse => listResponse($request->getRequest()->module === 'Accounts'
+        ? array_map(fn (int $number): array => recordData('Account', "a-{$number}"), range(1, 11))
+        : [])]);
+
+    callTool(FindByNameOrPhoneTool::class, ['query' => 'Atelier'])->assertOk()
+        ->assertStructuredContentCount(10, 'records')
+        ->assertStructuredContentPath('incomplete_modules', ['Accounts']);
+    callTool(FindByNameOrPhoneTool::class, ['query' => '01 23'])->assertHasErrors(['Numéro trop court']);
+    callTool(FindByNameOrPhoneTool::class, ['query' => 'x email1 y'])->assertHasErrors(['suitecrm-find-by-email']);
+});
+
+it('closes the modules named in the .env, on top of the others', function (): void {
+    config(['suitecrm.extra_denied_modules' => ['aos_quotes', 'Leads']]);
+    $crm = fakeSuiteCrm([ListRecordsRequest::class => listResponse([])]);
+
+    callTool(DescribeModuleTool::class, ['module' => 'AOS_Quotes'])->assertHasErrors(['Module refusé']);
+    callTool(DescribeModuleTool::class, ['module' => 'Users'])->assertHasErrors(['Module refusé']);
+    callTool(FindByNameOrPhoneTool::class, ['query' => 'Martin'])->assertStructuredContentPath('searched_modules', ['Accounts', 'Contacts']);
 });
 
 it('reads a record, texts cut and secrets left out', function (): void {

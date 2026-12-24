@@ -76,6 +76,7 @@ ligne est expliquée dans `.env.example`.
 |---|---|
 | `APP_KEY` | chiffre les jetons SuiteCRM gardés en base. La changer oblige chacun à se reconnecter |
 | `APP_SLUG` | unique sur le serveur. Le changer crée une nouvelle installation, avec une base vide |
+| `SUITECRM_DENIED_MODULES` | modules fermés à Claude pour ce client, **entre guillemets** : `"AOS_Contracts, AOS_Invoices"`. Une espace sans guillemets arrête l'application |
 | `MCP_REDIRECT_ORIGINS` | où un client MCP peut renvoyer après la connexion. N'ajouter que des adresses de confiance |
 | `APP_MEMORY_LIMIT` | mémoire de l'application, 512 Mo par défaut |
 

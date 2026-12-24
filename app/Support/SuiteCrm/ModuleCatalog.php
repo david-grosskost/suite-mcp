@@ -69,7 +69,10 @@ final readonly class ModuleCatalog
 
     public static function isDenied(string $name): bool
     {
-        $denied = array_filter(Config::array('suitecrm.denied_modules'), is_string(...));
+        $denied = array_filter(
+            [...Config::array('suitecrm.denied_modules'), ...Config::array('suitecrm.extra_denied_modules')],
+            is_string(...),
+        );
 
         return in_array(strtolower($name), array_map(strtolower(...), $denied), true);
     }

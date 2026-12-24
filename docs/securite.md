@@ -52,7 +52,8 @@ traitées selon les conditions de l'offre souscrite. **Le client doit le savoir 
 son CRM contient des données personnelles : c'est à inscrire dans son registre RGPD.
 
 On limite ce qui part : 50 fiches au plus par appel, textes longs coupés, modules sensibles refusés. Pour
-fermer un module de plus à Claude, retirer le droit dans le rôle SuiteCRM, ou l'ajouter à `denied_modules`.
+fermer un module de plus à Claude, l'ajouter à `SUITECRM_DENIED_MODULES` dans le `.env`, puis
+`make app@start`. Les noms exacts : demander à Claude « à quels modules as-tu accès ? ».
 
 ## Les textes piégés
 

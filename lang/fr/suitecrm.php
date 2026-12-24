@@ -42,16 +42,20 @@ return [
         'reference_not_found' => 'Fiche liée introuvable dans :module.',
         'link_mismatch' => 'Le lien :link ne mène pas au module :module.',
 
+        'cannot_append' => 'Impossible d’ajouter à la fin de :field : seulement un texte non vide, dans un champ de texte long qui n’est pas aussi dans « fields ».',
+        'phone_too_short' => 'Numéro trop court : :min chiffres au moins.',
+
         'unknown_field' => 'Champ inconnu : :field. Voir suitecrm-describe-module.',
     ],
 
     'warnings' => [
         'assigned_to_other' => 'La fiche sera attribuée à une autre personne : selon ses droits, l’auteur pourrait ne plus la voir.',
         'value_never_seen' => 'Valeur jamais vue dans le champ :field : vérifier qu’elle existe dans SuiteCRM.',
+        'long_text_replaced' => 'Le texte de :field (:before caractères) sera remplacé en entier par un texte de :after caractères : la fin de l’ancien, peut-être jamais lue, sera perdue. Pour ajouter à la suite, utiliser « append ».',
     ],
 
     'notes' => [
-        'not_in_calendar' => 'La fiche est bien créée, mais elle n’apparaîtra pas dans le calendrier : SuiteCRM n’a pas accepté d’ajouter la personne aux participants (son API réserve cela aux administrateurs). Pour l’y voir, modifier la fiche dans SuiteCRM et s’ajouter aux participants. Ne pas la créer une seconde fois.',
+        'not_in_calendar' => 'La fiche est bien créée, mais elle n’apparaîtra pas dans le calendrier : SuiteCRM n’a pas accepté d’ajouter la personne aux participants. L’administrateur doit mettre à jour l’extension « Correctifs de SuiteCRM ». D’ici là, modifier la fiche dans SuiteCRM et s’ajouter aux participants. Ne pas la créer une seconde fois.',
         'preview' => 'Rien n’est encore écrit. Montrer cet aperçu à la personne. Si elle accepte, refaire le même appel avec confirmation_token (valable :minutes minutes, une seule fois).',
         'field_values' => 'Valeurs vues dans les fiches récentes que cette personne peut lire : la liste peut être incomplète.',
     ],

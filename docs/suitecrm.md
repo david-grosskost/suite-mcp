@@ -1,7 +1,7 @@
 # Préparer un SuiteCRM
 
 À faire une fois par SuiteCRM : créer les clés de son API, puis un client OAuth. Aucune extension n'est
-nécessaire. Il faut un SuiteCRM 8 et un compte administrateur.
+nécessaire, sauf pour le calendrier (partie 5). Il faut un SuiteCRM 8 et un compte administrateur.
 
 Les exemples sont ceux du local. Pour un client, remplacer `suitecrm-core-app` par le conteneur de son
 SuiteCRM (`cyclo-simon-app`) et lancer la commande sur le serveur où il tourne.
@@ -77,3 +77,13 @@ La commande vérifie que l'instance répond, que les clés sont là et que le cl
 elle dit quoi corriger. Elle n'affiche aucun secret.
 
 Après une mise à jour de SuiteCRM, relancer `make crm@check`.
+
+## 5. Le calendrier
+
+Le calendrier de SuiteCRM montre les **participants** d'un appel ou d'une réunion, pas son responsable. Son
+API n'ajoute pas l'auteur et ne laisse que les administrateurs le faire. L'extension
+[Correctifs de SuiteCRM](https://github.com/david-grosskost/suitecrm-ext-upstream-fixes) (`upstream-fixes`),
+installée d'office sur nos instances, règle cela **à partir de la version 0.2.3**.
+
+Sans elle, tout fonctionne, mais ce que Claude crée pour un utilisateur ordinaire manque dans son calendrier ;
+Claude le lui dit.

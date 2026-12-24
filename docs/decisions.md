@@ -47,6 +47,8 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | Une heure sans décalage est refusée | on ne pourrait pas savoir laquelle c'est | supposer Paris ou UTC |
 | Argument inconnu refusé | une faute de frappe ignorée donnerait une réponse fausse | l'ignorer |
 | Modules et champs en cache 5 minutes, par personne | ils dépendent des droits ; un changement de rôle se voit vite | un cache commun |
+| Un nom ou un numéro se cherche dans tous les modules à la fois | une seule demande, moins de doublons | une recherche par module |
+| `SUITECRM_DENIED_MODULES` s'ajoute à la liste du code, sans pouvoir la raccourcir | fermer un module pour un client sans toucher au code, ni rouvrir les réglages par erreur | remplacer la liste |
 
 ## Outils d'écriture
 
@@ -62,7 +64,8 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | Valeur de liste jamais vue : avertissement, pas refus | l'API ne donne pas les valeurs possibles | refuser |
 | Un lien dont on ne sait pas où il mène est refusé | SuiteCRM écrirait un lien faux sans rien dire | essayer |
 | La personne est ajoutée aux participants de l'appel ou du rendez-vous qu'elle crée : seul lien vers un utilisateur, toujours vers elle-même | le calendrier de SuiteCRM montre les participants, pas le responsable | ouvrir les liens vers les utilisateurs |
-| Refus de SuiteCRM pour un non-administrateur : signalé, sans plus | c'est un contrôle de son API ; des paramètres cachés (`relate_to`) l'évitent, mais ce serait le contourner | ce détour |
+| Pour un utilisateur ordinaire, c'est l'extension `upstream-fixes` qui l'ajoute, dans SuiteCRM | l'API le lui interdit ; l'extension est déjà sur toutes les instances et fait ce que fait le formulaire | des paramètres cachés de l'API (`relate_to`) : ce serait contourner un contrôle |
+| Texte long : ajout à la suite (`append`), et avertissement avant un remplacement | un texte lu coupé pourrait perdre sa fin | refuser tout remplacement |
 | Ni suppression, ni déliage, ni fichier joint | une erreur de l'IA doit rester réparable | les proposer avec confirmation |
 
 ## Outillage

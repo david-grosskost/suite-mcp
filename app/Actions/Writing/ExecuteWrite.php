@@ -6,6 +6,7 @@ use App\Exceptions\ToolException;
 use App\Http\Integrations\SuiteCrm\Data\Record;
 use App\Http\Integrations\SuiteCrm\Requests\CreateRecordRequest;
 use App\Http\Integrations\SuiteCrm\Requests\GetRecordRequest;
+use App\Http\Integrations\SuiteCrm\Requests\GetRelatedRecordsRequest;
 use App\Http\Integrations\SuiteCrm\Requests\LinkRecordsRequest;
 use App\Http\Integrations\SuiteCrm\Requests\UpdateRecordRequest;
 use App\Http\Integrations\SuiteCrm\SuiteCrmClient;
@@ -22,6 +23,9 @@ use App\Support\Writing\WritePlan;
  */
 final readonly class ExecuteWrite
 {
+    /** A record just created has one or two. */
+    private const int PARTICIPANTS = 20;
+
     public function __construct(private SuiteCrmClient $client, private Settings $settings) {}
 
     /**
@@ -59,13 +63,18 @@ final readonly class ExecuteWrite
      * Makes the person take part in what they have just created, or their
      * calendar would not show it. The only link to a user this connector makes:
      * always to the person themselves, never to one named by the model.
-     * SuiteCRM's API keeps it to administrators, hence the note for the others.
+     * SuiteCRM's API keeps it to administrators; for the others, our extension
+     * upstream-fixes does it in SuiteCRM, which is looked at first.
      *
      * @return array{in_calendar: bool, calendar_note?: string}
      */
     private function attend(User $user, WritePlan $plan, string $id): array
     {
         try {
+            if ($this->attends($user, $plan, $id)) {
+                return ['in_calendar' => true];
+            }
+
             $this->client->send($user, new LinkRecordsRequest($plan->module->name, $id, 'users', 'Users', $user->suitecrm_user_id));
         } catch (ToolException) {
             $note = __('suitecrm.notes.not_in_calendar');
@@ -74,6 +83,18 @@ final readonly class ExecuteWrite
         }
 
         return ['in_calendar' => true];
+    }
+
+    /**
+     * Only the identifiers of the participants are looked at, nothing goes out.
+     */
+    private function attends(User $user, WritePlan $plan, string $id): bool
+    {
+        $participants = Record::listFromResponse($this->client->send(
+            $user, new GetRelatedRecordsRequest($plan->module->name, $id, 'users', self::PARTICIPANTS),
+        ));
+
+        return in_array($user->suitecrm_user_id, array_column($participants, 'id'), true);
     }
 
     private function write(User $user, WritePlan $plan): string

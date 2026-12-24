@@ -70,6 +70,14 @@ return [
     ],
 
     /*
+     * Modules refused on this deployment only, on top of those above.
+     */
+    'extra_denied_modules' => array_values(array_filter(array_map(
+        trim(...),
+        explode(',', (string) env('SUITECRM_DENIED_MODULES', '')),
+    ))),
+
+    /*
      * Fields returned in a list when none is asked for: those of these names
      * the module has.
      */

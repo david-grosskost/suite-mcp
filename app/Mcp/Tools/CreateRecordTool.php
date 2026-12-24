@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('suitecrm-create-record')]
 #[Title('Create a SuiteCRM record')]
-#[Description('Creates one record in a module. Search first whether it already exists. For a call, a meeting, a task or a note, use the dedicated tools. Two calls: a preview first, then the same call with its confirmation token once the person agrees.')]
+#[Description('Creates one record in a module. Search first whether it already exists (suitecrm-find-by-name-or-phone). For a call, a meeting, a task or a note, use the dedicated tools. Two calls: a preview first, then the same call with its confirmation token once the person agrees.')]
 #[IsDestructive(false)]
 final class CreateRecordTool extends WriteTool
 {

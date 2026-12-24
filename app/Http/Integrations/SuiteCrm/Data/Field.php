@@ -83,6 +83,14 @@ final readonly class Field
         return $this->type === 'bool';
     }
 
+    /**
+     * A text of several lines, such as a description.
+     */
+    public function isText(): bool
+    {
+        return in_array($this->type, ['text', 'longtext'], true);
+    }
+
     public function isNumber(): bool
     {
         return in_array($this->type, self::NUMBER_TYPES, true);

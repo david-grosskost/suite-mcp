@@ -12,6 +12,7 @@ pas.
 | `suitecrm-describe-module` | les champs d'un module et ses liens | « Quels champs a une opportunité ? » |
 | `suitecrm-list-field-values` | les valeurs en usage d'une liste déroulante | « Quelles étapes de vente utilise-t-on ? » |
 | `suitecrm-search-records` | chercher par champs, trier, choisir les colonnes | « Mes opportunités de plus de 10 000 € à conclure ce mois-ci » |
+| `suitecrm-find-by-name-or-phone` | retrouver une personne ou une entreprise, dans tous les modules à la fois | « Retrouve Léa Martin », « Qui a le 06 12 34 56 78 ? » |
 | `suitecrm-find-by-email` | retrouver une fiche par son adresse exacte | « Qui est lea@exemple.fr ? » |
 | `suitecrm-get-record` | lire une fiche | « Montre-moi la fiche de l'Atelier du Port » |
 | `suitecrm-get-related-records` | les fiches liées à une autre | « Quels sont les contacts de ce compte ? » |
@@ -25,7 +26,7 @@ Présents seulement avec `SUITECRM_WRITES_ENABLED=true`.
 | Outil | Rôle | Exemple de demande |
 |---|---|---|
 | `suitecrm-create-record` | créer une fiche | « Crée un prospect : Léa Martin, lea@exemple.fr » |
-| `suitecrm-update-record` | modifier une fiche | « Passe cette opportunité à 12 000 € » |
+| `suitecrm-update-record` | modifier une fiche, ou ajouter à la suite d'un texte | « Passe cette opportunité à 12 000 € », « Ajoute à la description : … » |
 | `suitecrm-link-records` | relier deux fiches | « Ajoute Léa aux contacts de l'opportunité » |
 | `suitecrm-log-call` | noter un appel passé | « J'ai eu Léa 15 minutes ce matin, note-le » |
 | `suitecrm-create-meeting` | créer un rendez-vous | « Rendez-vous avec Léa le 14 février à 16 h, une heure » |
@@ -60,7 +61,8 @@ Dans le menu de Claude, sous le nom du connecteur :
 | Une valeur jamais vue déclenche un avertissement, pas un refus | même raison : lire l'aperçu avant d'accepter |
 | Les activités d'un compte ne comprennent pas celles de ses contacts | ce sont celles de la fiche elle-même |
 | Relier un contact à un compte remplace son compte actuel | un contact n'a qu'un compte dans SuiteCRM |
-| Rendez-vous et appels créés par Claude : dans le calendrier SuiteCRM pour un **administrateur** seulement | le calendrier montre les participants, pas le responsable, et l'API de SuiteCRM réserve l'ajout d'un participant aux administrateurs. Pour les autres, Claude le signale : la fiche existe bien, il faut s'y ajouter soi-même dans SuiteCRM |
+| Un rendez-vous ou un appel créé par Claude peut manquer dans le calendrier SuiteCRM | il faut l'extension « Correctifs de SuiteCRM » à jour ([docs/suitecrm.md](suitecrm.md#5-le-calendrier)) ; sinon, Claude le signale |
+| Un texte long peut être lu coupé, puis remplacé en entier | l'aperçu avertit ; demander d'« ajouter à la suite » garde l'ancien texte |
 | Un rendez-vous n'envoie aucune invitation | hors de cette version |
 | Ni pièce jointe, ni envoi d'e-mail | hors de cette version |
 | Les heures sont précises à la minute | c'est ce que donne SuiteCRM |
