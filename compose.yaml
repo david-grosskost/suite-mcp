@@ -1,0 +1,63 @@
+# Base shared by every environment, merged with compose.$APP_ENV.yaml (lib.sh).
+# The app is served by the reverse proxy (Traefik, network proxy) on
+# https://${APP_HOST}: no port is published on the machine.
+#
+# One deployment serves one SuiteCRM. APP_SLUG names everything (project,
+# containers, image, volume, Traefik router): two instances on the same server
+# share nothing. Variables come from .env (make app@install).
+name: ${APP_SLUG:?APP_SLUG manquant dans .env}
+
+# Shared by app and scheduler: same image, same code, same data.
+x-laravel: &laravel
+  image: ${APP_SLUG}:dev
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *laravel
+    container_name: ${APP_SLUG}-app
+    # An instance that runs away is held to its limit, the rest of the server
+    # keeps running. Set per instance in .env.
+    mem_limit: ${APP_MEMORY_LIMIT:-512m}
+    healthcheck:
+      # Laravel's health route: the framework boots and answers.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.${APP_SLUG}.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.${APP_SLUG}.entrypoints=websecure
+      - traefik.http.routers.${APP_SLUG}.service=${APP_SLUG}
+      - traefik.http.services.${APP_SLUG}.loadbalancer.server.port=80
+
+  # Runs the scheduled tasks (routes/console.php): purge of the expired tokens,
+  # sessions and cache entries. Not exposed. Starts once app has created the
+  # database and the keys.
+  scheduler:
+    <<: *laravel
+    container_name: ${APP_SLUG}-scheduler
+    mem_limit: ${SCHEDULER_MEMORY_LIMIT:-256m}
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+    # The image's healthcheck asks the web server, which does not run here.
+    healthcheck:
+      disable: true
+    networks:
+      - default
+
+volumes:
+  # The SQLite database and Passport's keys (/var/lib/suite-mcp).
+  data:
+
+networks:
+  # Belongs to the reverse-proxy project: joined, never created here.
+  proxy:
+    name: proxy
+    external: true

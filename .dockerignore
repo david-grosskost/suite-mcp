@@ -1,0 +1,45 @@
+# What never enters the image (the local image copies nothing: the code is
+# mounted). .env first: the settings come from the container's environment.
+.env
+.env.*
+.git
+.github
+.githooks
+.make
+.tools
+.claude
+.ai
+.idea
+.vscode
+docs
+tests
+compose*.yaml
+Makefile
+*.md
+
+# Installed or generated while building.
+vendor
+bootstrap/cache/*.php
+public/storage
+
+# Local data.
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/testing
+storage/framework/views/*
+storage/logs/*
+storage/pail
+!bootstrap/cache/.gitignore
+!storage/app/.gitignore
+!storage/app/private/.gitignore
+!storage/app/public/.gitignore
+!storage/framework/.gitignore
+!storage/framework/cache/.gitignore
+!storage/framework/cache/data/.gitignore
+!storage/framework/cache/locks/.gitignore
+!storage/framework/sessions/.gitignore
+!storage/framework/testing/.gitignore
+!storage/framework/views/.gitignore
+!storage/logs/.gitignore

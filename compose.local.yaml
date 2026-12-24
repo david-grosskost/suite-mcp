@@ -1,0 +1,25 @@
+# Local overlay: the image is built here (dev stage) and the code is
+# bind-mounted, so changes apply without rebuilding.
+
+x-laravel-local: &laravel-local
+  build:
+    context: .
+    dockerfile: .docker/Dockerfile
+    target: dev
+  volumes:
+    - .:/app
+    # Dependencies in a Docker volume, not in the Windows folder: PHP reads
+    # thousands of files from vendor/ on each request, which is slow across the
+    # Windows mount. Installed by make composer@install.
+    - vendor:/app/vendor
+    - data:/var/lib/suite-mcp
+
+services:
+  app:
+    <<: *laravel-local
+
+  scheduler:
+    <<: *laravel-local
+
+volumes:
+  vendor:
