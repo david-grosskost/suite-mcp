@@ -51,6 +51,7 @@ return [
     ],
 
     'notes' => [
+        'not_in_calendar' => 'La fiche est bien créée, mais elle n’apparaîtra pas dans le calendrier : SuiteCRM n’a pas accepté d’ajouter la personne aux participants (son API réserve cela aux administrateurs). Pour l’y voir, modifier la fiche dans SuiteCRM et s’ajouter aux participants. Ne pas la créer une seconde fois.',
         'preview' => 'Rien n’est encore écrit. Montrer cet aperçu à la personne. Si elle accepte, refaire le même appel avec confirmation_token (valable :minutes minutes, une seule fois).',
         'field_values' => 'Valeurs vues dans les fiches récentes que cette personne peut lire : la liste peut être incomplète.',
     ],

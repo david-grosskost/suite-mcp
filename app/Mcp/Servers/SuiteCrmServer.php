@@ -6,6 +6,7 @@ use App\Mcp\Prompts\OpenOpportunitiesPrompt;
 use App\Mcp\Prompts\PrepareMeetingPrompt;
 use App\Mcp\Prompts\ReviewAccountPrompt;
 use App\Mcp\Tools\CompareRecordsTool;
+use App\Mcp\Tools\CreateMeetingTool;
 use App\Mcp\Tools\CreateNoteTool;
 use App\Mcp\Tools\CreateRecordTool;
 use App\Mcp\Tools\CreateTaskTool;
@@ -63,6 +64,7 @@ final class SuiteCrmServer extends Server
         UpdateRecordTool::class,
         LinkRecordsTool::class,
         LogCallTool::class,
+        CreateMeetingTool::class,
         CreateTaskTool::class,
         CreateNoteTool::class,
     ];

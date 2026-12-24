@@ -16,6 +16,7 @@ final readonly class WritePlan
      * @param  list<LinkTarget>  $links
      * @param  array<string, mixed>  $before  The record as it is now, in SuiteCRM's form
      * @param  list<string>  $warnings
+     * @param  bool  $attended  The person takes part in this new call or meeting
      */
     public function __construct(
         public Module $module,
@@ -25,6 +26,7 @@ final readonly class WritePlan
         public array $links = [],
         public array $before = [],
         public array $warnings = [],
+        public bool $attended = false,
     ) {}
 
     /**

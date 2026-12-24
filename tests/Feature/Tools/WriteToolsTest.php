@@ -8,6 +8,7 @@ use App\Http\Integrations\SuiteCrm\Requests\ListRecordsRequest;
 use App\Http\Integrations\SuiteCrm\Requests\UpdateRecordRequest;
 use App\Http\Integrations\SuiteCrm\Requests\WriteRequest;
 use App\Mcp\Servers\SuiteCrmServer;
+use App\Mcp\Tools\CreateMeetingTool;
 use App\Mcp\Tools\CreateNoteTool;
 use App\Mcp\Tools\CreateRecordTool;
 use App\Mcp\Tools\CreateTaskTool;
@@ -67,12 +68,33 @@ function accountInSuiteCrm(array &$attributes, array $responses = []): MockClien
     ]);
 }
 
+/**
+ * A SuiteCRM that keeps one meeting, and answers as told when asked for a link.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function meetingInSuiteCrm(array &$attributes, ?MockResponse $linked = null): MockClient
+{
+    return fakeSuiteCrm([
+        GetRecordRequest::class => function (PendingRequest $request) use (&$attributes): MockResponse {
+            return $request->getRequest()->module === 'Meetings' ? recordResponse('Meeting', 'm-1', $attributes) : recordResponse('Contact', 'p-1', ['name' => 'Léa']);
+        },
+        CreateRecordRequest::class => function (PendingRequest $request) use (&$attributes): MockResponse {
+            $attributes = $request->getRequest()->values;
+
+            return recordResponse('Meeting', 'm-1', $attributes);
+        },
+        LinkRecordsRequest::class => $linked ?? MockResponse::make(['meta' => ['message' => 'ok']]),
+        ListRecordsRequest::class => listResponse([]),
+    ]);
+}
+
 it('hides the writing tools unless the deployment allows them', function (): void {
     config(['suitecrm.writes_enabled' => false]);
     $crm = fakeSuiteCrm();
     $server = SuiteCrmServer::actingAs(User::factory()->create(), 'api');
 
-    foreach ([CreateRecordTool::class, UpdateRecordTool::class, LinkRecordsTool::class, LogCallTool::class, CreateTaskTool::class, CreateNoteTool::class] as $tool) {
+    foreach ([CreateRecordTool::class, UpdateRecordTool::class, LinkRecordsTool::class, LogCallTool::class, CreateMeetingTool::class, CreateTaskTool::class, CreateNoteTool::class] as $tool) {
         $server->tool($tool, ['module' => 'Accounts'])->assertNotRegistered();
     }
 
@@ -278,6 +300,58 @@ it('logs a call and ties it to the person called', function (): void {
     ]);
     $crm->assertSent(fn ($request): bool => $request instanceof LinkRecordsRequest
         && $request->link === 'contacts' && $request->relatedModule === 'Contacts' && $request->relatedId === 'p-1');
+    $crm->assertSent(fn ($request): bool => $request instanceof LinkRecordsRequest
+        && $request->link === 'users' && $request->relatedId === $user->suitecrm_user_id);
+});
+
+it('creates a meeting the person takes part in', function (): void {
+    $meeting = [];
+    $crm = meetingInSuiteCrm($meeting);
+    $user = User::factory()->create(['suitecrm_user_id' => 'crm-user-1']);
+    $arguments = [
+        'subject' => 'Rendez-vous', 'starts_at' => '2027-02-14T16:00:00+01:00', 'description' => 'Nouveau prospect',
+        'related_module' => 'Contacts', 'related_id' => 'p-1',
+    ];
+
+    $token = previewToken(CreateMeetingTool::class, $arguments, $user);
+    expect(sentCount($crm, WriteRequest::class))->toBe(0);
+    callTool(CreateMeetingTool::class, [...$arguments, 'confirmation_token' => $token], $user)->assertOk()
+        ->assertStructuredContentPath('links', ['contacts'])->assertStructuredContentPath('in_calendar', true);
+
+    expect($meeting)->toMatchArray([
+        'date_start' => '2027-02-14 15:00:00', 'duration_hours' => '1', 'duration_minutes' => '0', 'status' => 'Planned',
+        'description' => 'Nouveau prospect', 'parent_type' => 'Contacts', 'parent_id' => 'p-1', 'assigned_user_id' => 'crm-user-1',
+    ]);
+    $crm->assertSent(fn ($request): bool => $request instanceof LinkRecordsRequest
+        && [$request->link, $request->relatedModule, $request->relatedId] === ['users', 'Users', 'crm-user-1']);
+});
+
+it('says the calendar will not show the meeting when SuiteCRM refuses the participant', function (): void {
+    $meeting = [];
+    meetingInSuiteCrm($meeting, apiError('[SuiteCRM] [AccessDeniedException] '));
+    $user = User::factory()->create(['suitecrm_user_id' => 'crm-user-1']);
+    $arguments = ['subject' => 'Rendez-vous', 'starts_at' => '2027-02-14T16:00:00+01:00'];
+
+    callTool(CreateMeetingTool::class, [...$arguments, 'confirmation_token' => previewToken(CreateMeetingTool::class, $arguments, $user)], $user)
+        ->assertOk()
+        ->assertStructuredContentPath('status', 'written')
+        ->assertStructuredContentPath('in_calendar', false)
+        ->assertSee('n’apparaîtra pas dans le calendrier');
+});
+
+it('never makes someone else take part', function (): void {
+    $meeting = [];
+    $crm = meetingInSuiteCrm($meeting);
+    $user = User::factory()->create(['suitecrm_user_id' => 'crm-user-1']);
+    $arguments = ['module' => 'Meetings', 'fields' => [
+        'name' => 'Rendez-vous', 'date_start' => '2027-02-14T16:00:00+01:00', 'duration_hours' => 1, 'assigned_user_id' => 'someone-else',
+    ]];
+
+    callTool(CreateRecordTool::class, [...$arguments, 'confirmation_token' => previewToken(CreateRecordTool::class, $arguments, $user)], $user)->assertOk();
+    callTool(LinkRecordsTool::class, ['module' => 'Meetings', 'id' => 'm-1', 'link' => 'users', 'related_module' => 'Users', 'related_id' => 'crm-user-1'], $user)
+        ->assertHasErrors(['Module refusé']);
+
+    expect(sentCount($crm, LinkRecordsRequest::class))->toBe(0);
 });
 
 it('creates tasks and notes shown on the contact’s record', function (string $tool, array $arguments, array $expected): void {

@@ -7,7 +7,8 @@ n'y a pas de compte commun. Une personne limitée à ses propres fiches le reste
 
 Par-dessus ces droits, certains modules sont refusés à tout le monde, administrateurs compris, même par un
 lien depuis une autre fiche : utilisateurs, rôles, groupes de sécurité, clients et jetons OAuth, comptes
-e-mail, planificateur, réglages. La liste est dans `config/suitecrm.php` (`denied_modules`). Les champs dont
+e-mail, planificateur, réglages. La liste est dans `config/suitecrm.php` (`denied_modules`). Une seule exception : la personne
+est ajoutée, elle seule, aux participants du rendez-vous ou de l'appel qu'elle crée. Les champs dont
 le nom évoque un mot de passe ou un jeton n'existent pas pour Claude.
 
 SuiteCRM a deux défauts dont on se protège : une recherche par e-mail et le nombre de pages d'une liste

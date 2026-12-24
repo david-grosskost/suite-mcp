@@ -50,8 +50,30 @@ final readonly class ExecuteWrite
             'url' => $this->settings->recordUrl($plan->module->name, $id),
             'links' => array_values(array_diff(array_map(fn (LinkTarget $link): string => $link->link, $plan->links), $failedLinks)),
             'failed_links' => $failedLinks,
+            ...($plan->attended ? $this->attend($user, $plan, $id) : []),
             ...$this->verify($user, $plan, $id),
         ];
+    }
+
+    /**
+     * Makes the person take part in what they have just created, or their
+     * calendar would not show it. The only link to a user this connector makes:
+     * always to the person themselves, never to one named by the model.
+     * SuiteCRM's API keeps it to administrators, hence the note for the others.
+     *
+     * @return array{in_calendar: bool, calendar_note?: string}
+     */
+    private function attend(User $user, WritePlan $plan, string $id): array
+    {
+        try {
+            $this->client->send($user, new LinkRecordsRequest($plan->module->name, $id, 'users', 'Users', $user->suitecrm_user_id));
+        } catch (ToolException) {
+            $note = __('suitecrm.notes.not_in_calendar');
+
+            return ['in_calendar' => false, 'calendar_note' => is_string($note) ? $note : ''];
+        }
+
+        return ['in_calendar' => true];
     }
 
     private function write(User $user, WritePlan $plan): string

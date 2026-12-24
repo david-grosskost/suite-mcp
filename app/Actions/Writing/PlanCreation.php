@@ -15,6 +15,9 @@ use App\Support\Writing\WritePlan;
  */
 final readonly class PlanCreation
 {
+    /** SuiteCRM's calendar shows them to those who take part, not to their owner. */
+    private const array ATTENDED = ['Calls', 'Meetings'];
+
     public function __construct(private ModuleCatalog $catalog, private CheckReferences $references) {}
 
     /**
@@ -52,6 +55,8 @@ final readonly class PlanCreation
             $converted,
             $links,
             warnings: $this->references->handle($user, $module, $fields, $converted, standard: $standard),
+            attended: in_array($module->name, self::ATTENDED, true)
+                && ($converted['assigned_user_id'] ?? '') === $user->suitecrm_user_id,
         );
     }
 }

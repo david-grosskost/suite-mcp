@@ -28,6 +28,7 @@ Présents seulement avec `SUITECRM_WRITES_ENABLED=true`.
 | `suitecrm-update-record` | modifier une fiche | « Passe cette opportunité à 12 000 € » |
 | `suitecrm-link-records` | relier deux fiches | « Ajoute Léa aux contacts de l'opportunité » |
 | `suitecrm-log-call` | noter un appel passé | « J'ai eu Léa 15 minutes ce matin, note-le » |
+| `suitecrm-create-meeting` | créer un rendez-vous | « Rendez-vous avec Léa le 14 février à 16 h, une heure » |
 | `suitecrm-create-task` | créer une tâche | « Rappelle-moi de la relancer mardi » |
 | `suitecrm-create-note` | créer une note | « Ajoute ce compte rendu au dossier » |
 
@@ -59,6 +60,8 @@ Dans le menu de Claude, sous le nom du connecteur :
 | Une valeur jamais vue déclenche un avertissement, pas un refus | même raison : lire l'aperçu avant d'accepter |
 | Les activités d'un compte ne comprennent pas celles de ses contacts | ce sont celles de la fiche elle-même |
 | Relier un contact à un compte remplace son compte actuel | un contact n'a qu'un compte dans SuiteCRM |
+| Rendez-vous et appels créés par Claude : dans le calendrier SuiteCRM pour un **administrateur** seulement | le calendrier montre les participants, pas le responsable, et l'API de SuiteCRM réserve l'ajout d'un participant aux administrateurs. Pour les autres, Claude le signale : la fiche existe bien, il faut s'y ajouter soi-même dans SuiteCRM |
+| Un rendez-vous n'envoie aucune invitation | hors de cette version |
 | Ni pièce jointe, ni envoi d'e-mail | hors de cette version |
 | Les heures sont précises à la minute | c'est ce que donne SuiteCRM |
 

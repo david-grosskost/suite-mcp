@@ -124,13 +124,13 @@ abstract class WriteTool extends SuiteCrmTool
      */
     private function tie(string $activity, string $moduleName, Record $record, User $user): array
     {
-        $byLink = $activity === 'Calls' && in_array($moduleName, ['Contacts', 'Leads'], true);
+        $byLink = in_array($activity, ['Calls', 'Meetings'], true) && in_array($moduleName, ['Contacts', 'Leads'], true);
 
         return [
             'values' => [
                 'parent_type' => $moduleName,
                 'parent_id' => $record->id,
-                ...($activity !== 'Calls' && $moduleName === 'Contacts' ? ['contact_id' => $record->id] : []),
+                ...(! in_array($activity, ['Calls', 'Meetings'], true) && $moduleName === 'Contacts' ? ['contact_id' => $record->id] : []),
             ],
             'links' => $byLink ? [LinkTarget::to(strtolower($moduleName), $this->read->module($user, $moduleName), $record)] : [],
         ];
@@ -188,6 +188,8 @@ abstract class WriteTool extends SuiteCrmTool
             'next_step' => $schema->string(),
             'links' => $schema->array()->items($schema->string())->description('Written: links made.'),
             'failed_links' => $schema->array()->items($schema->string())->description('Written: links SuiteCRM refused. The record exists: do not create it again.'),
+            'in_calendar' => $schema->boolean()->description('Written, call or meeting: whether the calendar of the person shows it. If false, tell them calendar_note.'),
+            'calendar_note' => $schema->string(),
             'verified' => $schema->boolean()->description('Written: whether the record could be read again.'),
             'not_kept' => $schema->array()->items($schema->object())->description('Written: fields SuiteCRM did not keep as asked, with their value now.'),
         ];

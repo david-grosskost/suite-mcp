@@ -61,6 +61,8 @@ Chaque choix : ce qui est retenu, pourquoi, ce qui est écarté.
 | Champs obligatoires contrôlés ici | l'API de SuiteCRM accepte une fiche incomplète | laisser faire |
 | Valeur de liste jamais vue : avertissement, pas refus | l'API ne donne pas les valeurs possibles | refuser |
 | Un lien dont on ne sait pas où il mène est refusé | SuiteCRM écrirait un lien faux sans rien dire | essayer |
+| La personne est ajoutée aux participants de l'appel ou du rendez-vous qu'elle crée : seul lien vers un utilisateur, toujours vers elle-même | le calendrier de SuiteCRM montre les participants, pas le responsable | ouvrir les liens vers les utilisateurs |
+| Refus de SuiteCRM pour un non-administrateur : signalé, sans plus | c'est un contrôle de son API ; des paramètres cachés (`relate_to`) l'évitent, mais ce serait le contourner | ce détour |
 | Ni suppression, ni déliage, ni fichier joint | une erreur de l'IA doit rester réparable | les proposer avec confirmation |
 
 ## Outillage
